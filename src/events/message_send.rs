@@ -26,7 +26,7 @@ pub async fn message_send(
                 message_id: Set(new_message.id.get().to_string()),
                 channel_id: Set(channel.channel_id),
                 expires_at: Set(
-                    (chrono::Utc::now() + chrono::Duration::days(expiry_days)).naive_utc(),
+                    (chrono::Utc::now() + chrono::Duration::days(expiry_days)).naive_utc()
                 ),
             };
 
@@ -38,7 +38,9 @@ pub async fn message_send(
                 )
                 .await?;
 
-            new_message_model.insert(&data.postgres.connection()).await?;
+            new_message_model
+                .insert(&data.postgres.connection())
+                .await?;
             return Ok(());
         }
         Ok(None) => {

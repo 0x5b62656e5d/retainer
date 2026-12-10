@@ -1,10 +1,6 @@
 use crate::{Context, Error};
 
-#[poise::command(
-    slash_command,
-    prefix_command,
-    description_localized("en-US", "Pong")
-)]
+#[poise::command(slash_command, prefix_command, description_localized("en-US", "Pong"))]
 pub async fn ping(ctx: Context<'_>) -> Result<(), Error> {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?

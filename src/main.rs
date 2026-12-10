@@ -62,7 +62,10 @@ async fn main() -> anyhow::Result<()> {
 
     log::info!("Launching Retainer...");
 
-    log::info!("New messages will be deleted after {} days", ENV.bot.expiry_days);
+    log::info!(
+        "New messages will be deleted after {} days",
+        ENV.bot.expiry_days
+    );
 
     let postgres =
         Arc::new(retainer::database::postgres::PostgresService::new(&ENV.postgres.url).await);
@@ -84,7 +87,7 @@ async fn main() -> anyhow::Result<()> {
                 retainer::commands::duration::duration(),
                 retainer::commands::duration::get(),
                 retainer::commands::duration::set(),
-                retainer::commands::cleanup::cleanup()
+                retainer::commands::cleanup::cleanup(),
             ],
             event_handler: |ctx, event, framework, data| {
                 Box::pin(handle_event(ctx, event, framework, data))
