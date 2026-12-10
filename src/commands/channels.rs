@@ -1,4 +1,5 @@
 use crate::{Context, Error};
+use ::serenity::model::channel::Channel;
 use entity::channels;
 use poise::serenity_prelude as serenity;
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, DbErr, EntityTrait};
@@ -7,7 +8,7 @@ use serenity::ChannelId;
 #[poise::command(
     slash_command,
     prefix_command,
-    subcommands("add", "remove", "list"),
+    subcommands("add", "time", "remove", "list"),
     description_localized("en-US", "Manage the channels the bot listens to")
 )]
 pub async fn channel(_ctx: Context<'_>) -> Result<(), Error> {
@@ -22,10 +23,11 @@ pub async fn channel(_ctx: Context<'_>) -> Result<(), Error> {
 pub async fn add(
     ctx: Context<'_>,
     #[description = "Channel to listen to"] channel: ChannelId,
+    #[description = "Retention time in days"] days: Option<i8>,
 ) -> Result<(), Error> {
     let new_channel: channels::ActiveModel = channels::ActiveModel {
         channel_id: Set(channel.to_string()),
-        ..Default::default()
+        retention_days: Set(days.unwrap_or(7) as i32),
     };
 
     new_channel
@@ -144,5 +146,139 @@ pub async fn list(ctx: Context<'_>) -> Result<(), Error> {
     )
     .await?;
 
+    Ok(())
+}
+
+#[poise::command(
+    slash_command,
+    prefix_command,
+    subcommands("get", "set"),
+    description_localized("en-US", "Manage the channels the bot listens to")
+)]
+pub async fn time(_ctx: Context<'_>) -> Result<(), Error> {
+    Ok(())
+}
+
+#[poise::command(
+    slash_command,
+    prefix_command,
+    description_localized("en-US", "Gets the retention time for the desired channel")
+)]
+pub async fn get(
+    ctx: Context<'_>,
+    #[description = "Channel to listen to"] channel: ChannelId,
+) -> Result<(), Error> {
+    let db_channel: Result<Option<channels::Model>, DbErr> =
+        channels::Entity::find_by_id(channel.get().to_string())
+            .one(&ctx.data().postgres.connection())
+            .await;
+
+    if let Err(e) = db_channel {
+        log::error!("Error getting retention time: {:?}", e);
+        return Err(Box::new(e));
+    }
+
+    let db_channel: Option<channels::Model> = db_channel.unwrap();
+
+    if let None = db_channel {
+        ctx.send(
+            poise::CreateReply::default()
+                .content(format!("Channel <#{}> is not being listened to.", channel))
+                .ephemeral(true),
+        )
+        .await?;
+
+        return Ok(());
+    }
+
+    let db_channel: channels::Model = db_channel.unwrap();
+
+    let response: String = format!(
+        "Retention time set to {} for channel {}.",
+        db_channel.retention_days,
+        channel
+            .name(ctx.http())
+            .await
+            .unwrap_or_else(|_| channel.to_string())
+    );
+
+    ctx.send(
+        poise::CreateReply::default()
+            .content(response)
+            .ephemeral(true),
+    )
+    .await?;
+    Ok(())
+}
+
+#[poise::command(
+    slash_command,
+    prefix_command,
+    description_localized("en-US", "Sets the retention time for the desired channel")
+)]
+pub async fn set(
+    ctx: Context<'_>,
+    #[description = "Channel to listen to"] channel: ChannelId,
+    #[description = "Time in days"] days: i8,
+) -> Result<(), Error> {
+    if days <= 1 || days >= 14 {
+        let response = format!("Retention time must be bewteen 1 and 14 days (inclusive).");
+        ctx.send(
+            poise::CreateReply::default()
+                .content(response)
+                .ephemeral(true),
+        )
+        .await?;
+
+        return Ok(());
+    }
+
+    let db_channel: Result<Option<channels::Model>, DbErr> =
+        channels::Entity::find_by_id(channel.get().to_string())
+            .one(&ctx.data().postgres.connection())
+            .await;
+
+    if let Err(e) = db_channel {
+        log::error!("Error getting retention time: {:?}", e);
+        return Err(Box::new(e));
+    }
+
+    let db_channel: Option<channels::Model> = db_channel.unwrap();
+
+    if let None = db_channel {
+        ctx.send(
+            poise::CreateReply::default()
+                .content(format!("Channel <#{}> is not being listened to.", channel))
+                .ephemeral(true),
+        )
+        .await?;
+
+        return Ok(());
+    }
+
+    let db_channel: channels::Model = db_channel.unwrap();
+
+    let mut active_channel: channels::ActiveModel = db_channel.into();
+
+    active_channel.retention_days = Set(days as i32);
+
+    active_channel
+        .update(&ctx.data().postgres.connection())
+        .await?;
+
+    let response = format!(
+        "Retention time set to {} for channel {}.",
+        days,
+        channel
+            .name(ctx.http())
+            .await
+            .unwrap_or_else(|_| channel.to_string())
+    );
+    ctx.send(
+        poise::CreateReply::default()
+            .content(response)
+            .ephemeral(true),
+    )
+    .await?;
     Ok(())
 }

@@ -15,5 +15,4 @@ pub type Context<'a> = poise::Context<'a, Data, Error>;
 pub struct Data {
     pub postgres: Arc<database::postgres::PostgresService>,
     pub serenity_ctx: Arc<SerenityContext>,
-    pub expiry_days: Arc<RwLock<i64>>,
 }

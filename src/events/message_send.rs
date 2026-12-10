@@ -18,16 +18,14 @@ pub async fn message_send(
             .one(&data.postgres.connection())
             .await;
 
-    let expiry_days: i64 = *data.expiry_days.read().await;
-
     match id {
         Ok(Some(channel)) => {
             let new_message_model: messages::ActiveModel = messages::ActiveModel {
                 message_id: Set(new_message.id.get().to_string()),
                 channel_id: Set(channel.channel_id),
-                expires_at: Set(
-                    (chrono::Utc::now() + chrono::Duration::days(expiry_days)).naive_utc()
-                ),
+                expires_at: Set((chrono::Utc::now()
+                    + chrono::Duration::days(channel.retention_days as i64))
+                .naive_utc()),
             };
 
             ctx.http
