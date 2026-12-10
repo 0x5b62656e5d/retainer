@@ -5,18 +5,17 @@ A Discord bot written in Rust that deletes messages older than the configured am
 ## Commands
 
 ```
-/duration get
-Gets the current configured message retention duration
-
-/duration set <duration>
-Sets the current configured message retention duration
-
-
-/channel add <channel>
+/channel add <channel> [days]
 Adds a channel for the bot to listen to
 
 /channel remove <channel>
 Removes a channel for the bot to listen to
+
+/channel time get <channel>
+Gets the message retention duration for the desired channel
+
+/channel time set <channel> <days>
+Sets the current configured message retention duration
 
 /channel list
 Gets all the channels the bot is currently listening to
@@ -30,9 +29,11 @@ Pong!
 ### Requirements
 
 Cloud hosting:
+
 - Docker
 
 Local development:
+
 - cargo
 - postgres
 
@@ -40,9 +41,8 @@ Local development:
 
 Docker hosting:
 
-```
+```env
 DISCORD_TOKEN=""
-DISCORD_CLIENT_ID=""
 DATABASE_URL=""
 EXPIRY_DAYS=""
 ```
