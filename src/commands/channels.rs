@@ -21,8 +21,10 @@ pub async fn channel(_ctx: Context<'_>) -> Result<(), Error> {
 )]
 pub async fn add(
     ctx: Context<'_>,
-    #[description = "Channel to listen to"] channel: ChannelId,
-    #[description = "Retention time in days"] days: Option<i8>,
+    #[description = "Channel to listen to (defaults to current channel)"] channel: Option<
+        ChannelId,
+    >,
+    #[description = "Retention time in days (defaults to 7)"] days: Option<i8>,
 ) -> Result<(), Error> {
     let days: i8 = days.unwrap_or(7);
 
@@ -37,6 +39,11 @@ pub async fn add(
 
         return Ok(());
     }
+
+    let channel: ChannelId = match channel {
+        Some(c) => c,
+        None => ctx.channel_id(),
+    };
 
     let new_channel: channels::ActiveModel = channels::ActiveModel {
         channel_id: Set(channel.to_string()),
@@ -69,8 +76,13 @@ pub async fn add(
 )]
 pub async fn remove(
     ctx: Context<'_>,
-    #[description = "Channel to remove"] channel: ChannelId,
+    #[description = "Channel to remove"] channel: Option<ChannelId>,
 ) -> Result<(), Error> {
+    let channel: ChannelId = match channel {
+        Some(c) => c,
+        None => ctx.channel_id(),
+    };
+
     let id: Result<Option<channels::Model>, DbErr> =
         channels::Entity::find_by_id(channel.to_string())
             .one(&ctx.data().postgres.connection())
@@ -182,8 +194,15 @@ pub async fn time(_ctx: Context<'_>) -> Result<(), Error> {
 )]
 pub async fn get(
     ctx: Context<'_>,
-    #[description = "Channel to listen to"] channel: ChannelId,
+    #[description = "Channel to listen to (defaults to current channel)"] channel: Option<
+        ChannelId,
+    >,
 ) -> Result<(), Error> {
+    let channel: ChannelId = match channel {
+        Some(c) => c,
+        None => ctx.channel_id(),
+    };
+
     let db_channel: Result<Option<channels::Model>, DbErr> =
         channels::Entity::find_by_id(channel.get().to_string())
             .one(&ctx.data().postgres.connection())
@@ -234,9 +253,13 @@ pub async fn get(
 )]
 pub async fn set(
     ctx: Context<'_>,
-    #[description = "Channel to listen to"] channel: ChannelId,
-    #[description = "Time in days"] days: i8,
+    #[description = "Channel to listen to (defaults to current channel)"] channel: Option<
+        ChannelId,
+    >,
+    #[description = "Time in days (defaults to 7)"] days: Option<i8>,
 ) -> Result<(), Error> {
+    let days: i8 = days.unwrap_or(7);
+
     if days < 1 || days > 14 {
         let response = format!("Retention time must be bewteen 1 and 14 days (inclusive).");
         ctx.send(
@@ -248,6 +271,11 @@ pub async fn set(
 
         return Ok(());
     }
+
+    let channel: ChannelId = match channel {
+        Some(c) => c,
+        None => ctx.channel_id(),
+    };
 
     let db_channel: Result<Option<channels::Model>, DbErr> =
         channels::Entity::find_by_id(channel.get().to_string())
