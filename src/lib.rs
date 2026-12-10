@@ -1,6 +1,5 @@
 use serenity::all::Context as SerenityContext;
 use std::sync::Arc;
-use tokio::sync::RwLock;
 
 pub mod commands;
 pub mod config;

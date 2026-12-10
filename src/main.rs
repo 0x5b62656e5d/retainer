@@ -7,7 +7,6 @@ use serenity::{
     all::{Context as SerenityContext, FullEvent, GatewayIntents},
 };
 use std::sync::Arc;
-use tokio::sync::RwLock;
 use tracing::level_filters::LevelFilter;
 use tracing_subscriber::EnvFilter;
 
