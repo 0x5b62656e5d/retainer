@@ -196,7 +196,7 @@ pub async fn get(
     let db_channel: channels::Model = db_channel.unwrap();
 
     let response: String = format!(
-        "Retention time set to {} for channel {}.",
+        "Retention time: {} days for channel {}.",
         db_channel.retention_days,
         channel
             .name(ctx.http())
