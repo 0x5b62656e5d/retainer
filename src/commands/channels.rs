@@ -25,6 +25,7 @@ pub async fn add(
 ) -> Result<(), Error> {
     let new_channel: channels::ActiveModel = channels::ActiveModel {
         channel_id: Set(channel.to_string()),
+        ..Default::default()
     };
 
     new_channel
