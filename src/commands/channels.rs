@@ -1,5 +1,4 @@
 use crate::{Context, Error};
-use ::serenity::model::channel::Channel;
 use entity::channels;
 use poise::serenity_prelude as serenity;
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, DbErr, EntityTrait};
