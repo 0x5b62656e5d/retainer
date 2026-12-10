@@ -24,9 +24,23 @@ pub async fn add(
     #[description = "Channel to listen to"] channel: ChannelId,
     #[description = "Retention time in days"] days: Option<i8>,
 ) -> Result<(), Error> {
+    let days: i8 = days.unwrap_or(7);
+
+    if days < 1 || days > 14 {
+        let response = format!("Retention time must be bewteen 1 and 14 days (inclusive).");
+        ctx.send(
+            poise::CreateReply::default()
+                .content(response)
+                .ephemeral(true),
+        )
+        .await?;
+
+        return Ok(());
+    }
+
     let new_channel: channels::ActiveModel = channels::ActiveModel {
         channel_id: Set(channel.to_string()),
-        retention_days: Set(days.unwrap_or(7) as i32),
+        retention_days: Set(days as i32),
     };
 
     new_channel
@@ -223,7 +237,7 @@ pub async fn set(
     #[description = "Channel to listen to"] channel: ChannelId,
     #[description = "Time in days"] days: i8,
 ) -> Result<(), Error> {
-    if days <= 1 || days >= 14 {
+    if days < 1 || days > 14 {
         let response = format!("Retention time must be bewteen 1 and 14 days (inclusive).");
         ctx.send(
             poise::CreateReply::default()
