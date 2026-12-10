@@ -133,7 +133,10 @@ pub async fn list(ctx: Context<'_>) -> Result<(), Error> {
     let mut names: Vec<String> = Vec::new();
 
     for channels in channels_list {
-        names.push(format!("<#{}>", channels.channel_id));
+        names.push(format!(
+            "<#{}> - {} days",
+            channels.channel_id, channels.retention_days
+        ));
     }
 
     let response = format!("- {}", names.join("\n- "));
